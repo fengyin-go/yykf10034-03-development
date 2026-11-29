@@ -16,7 +16,8 @@ class Store:
         }
 
     def module_names(self) -> list[str]:
-        return sorted(self._tables)
+        # 覆盖凭据是工作台派生的协作数据，不计入业务模块清单。
+        return sorted(name for name in self._tables if name != "coverage")
 
     def rows(self, module: str) -> list[dict[str, Any]]:
         return self._tables.setdefault(module, [])

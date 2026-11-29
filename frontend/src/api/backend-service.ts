@@ -1,4 +1,4 @@
-import { request } from './client'
+import { fetchJson, request } from './client'
 import { moduleMeta } from '@/data/modules'
 import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
 
@@ -73,6 +73,57 @@ export async function executeDataFlow(
   const response = await request('/api/_cross/dataflow', {
     method: 'POST',
     body: JSON.stringify({ action: flowName, remark: params || '' }),
+  })
+  return await response.json()
+}
+
+// ── 场边替补覆盖工作台 ──
+
+export async function fetchCoverageWorkbench(): Promise<any> {
+  return await fetchJson('/api/coverage/workbench')
+}
+
+export async function fetchCoverageCheck(scheduleId: number): Promise<any> {
+  return await fetchJson(`/api/coverage/schedule/${scheduleId}/check`)
+}
+
+export async function fetchCoverageArrangements(
+  params: { schedule_id?: number; medic?: string } = {},
+): Promise<any> {
+  const query = new URLSearchParams()
+  if (params.schedule_id) query.set('schedule_id', String(params.schedule_id))
+  if (params.medic) query.set('medic', params.medic)
+  return await fetchJson(`/api/coverage/arrangements?${query.toString()}`)
+}
+
+export async function createCoverageArrangement(
+  scheduleId: number,
+  medic: string,
+): Promise<ActionResult> {
+  const response = await request('/api/coverage/arrangements', {
+    method: 'POST',
+    body: JSON.stringify({ values: { 关联赛程: scheduleId, 替补医护: medic } }),
+  })
+  return await response.json()
+}
+
+export async function confirmScheduleWithCoverage(
+  scheduleId: number,
+): Promise<ActionResult> {
+  const response = await request(`/api/coverage/schedule/${scheduleId}/confirm`, {
+    method: 'POST',
+    body: JSON.stringify({ action: '确认开赛', remark: '赛事经理' }),
+  })
+  return await response.json()
+}
+
+export async function rescheduleMatch(
+  scheduleId: number,
+  values: { 比赛日期?: string; 比赛时间?: string; 比赛场地?: string },
+): Promise<ActionResult> {
+  const response = await request(`/api/coverage/schedule/${scheduleId}/reschedule`, {
+    method: 'POST',
+    body: JSON.stringify({ values }),
   })
   return await response.json()
 }

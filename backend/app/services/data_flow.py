@@ -33,23 +33,33 @@ def flow_complete_tournament_round(params: str | None = None) -> dict[str, Any]:
     if schedule_service is None or score_service is None:
         return {"error": "schedule 或 score 服务未注册", "steps": steps}
 
-    # Step 1: 查找一个待确认赛程并确认
+    # Step 1: 查找一个可确认的待确认赛程（无有效覆盖凭据的场次会留在待确认）
     schedules = store.rows("schedule")
     target_schedule = None
+    blocked: list[str] = []
     for s in schedules:
-        if s.get("status") == "待确认":
+        if s.get("status") != "待确认":
+            continue
+        entry, msg = schedule_service.run_action(int(s["id"]), "确认赛程")
+        if entry:
             target_schedule = s
+            steps.append({
+                "step": "确认赛程",
+                "status": "ok",
+                "entry_id": s["id"],
+                "message": msg,
+            })
             break
+        if "覆盖凭据" in msg:
+            blocked.append(f"赛程 {s['id']}：{msg}")
 
     if target_schedule is None:
-        steps.append({"step": "确认赛程", "status": "skipped", "reason": "无待确认赛程"})
-    else:
-        entry, msg = schedule_service.run_action(int(target_schedule["id"]), "确认赛程")
+        reason = "无待确认赛程" if not blocked else "待确认赛程均缺少可用覆盖凭据"
         steps.append({
             "step": "确认赛程",
-            "status": "ok" if entry else "fail",
-            "entry_id": target_schedule["id"],
-            "message": msg,
+            "status": "skipped",
+            "reason": reason,
+            "blocked": blocked,
         })
 
     # Step 2: 查找关联赛程的成绩单并逐一确认
@@ -441,19 +451,23 @@ def flow_match_day_orchestration(params: str | None = None) -> dict[str, Any]:
     broadcast_service = service_for("broadcast")
     venue_service = service_for("venue")
 
-    # Step 1: 批量确认赛程
+    # Step 1: 批量确认赛程（没有有效覆盖凭据的场次会留在待确认）
     confirmed_schedules = 0
+    blocked_schedules: list[int] = []
     if schedule_service:
         schedules = store.rows("schedule")
         for s in schedules:
             if s.get("status") == "待确认":
-                entry, _ = schedule_service.run_action(int(s["id"]), "确认赛程")
+                entry, message = schedule_service.run_action(int(s["id"]), "确认赛程")
                 if entry:
                     confirmed_schedules += 1
+                elif "覆盖凭据" in message:
+                    blocked_schedules.append(int(s["id"]))
     steps.append({
         "step": "确认赛程",
         "status": "ok",
         "count": confirmed_schedules,
+        "blocked_by_coverage": blocked_schedules,
     })
 
     # Step 2: 确认裁判排班

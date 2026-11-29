@@ -65,6 +65,7 @@ npm run dev
 | 开闭幕式 | `ceremony` | 仪式单 | 仪式类型、举办日期、举办场地 |
 | 兴奋剂检测 | `doping` | 检测单 | 受检队伍、受检人员、检测项目 |
 | 医疗保障 | `medical` | 医疗记录 | 患者姓名、所属队伍、伤病类型 |
+| 场边替补 | `coverage` | 覆盖凭据 | 关联赛程、替补医护、覆盖时段、有效期 |
 | 安保管理 | `security` | 安保单 | 安保区域、安保人员、执勤时段 |
 | 票务管理 | `ticket` | 票务单 | 关联场地、票种类型、发行数量 |
 | 赞助商管理 | `sponsor` | 赞助单 | 赞助商名称、赞助金额、赞助形式 |
@@ -77,3 +78,25 @@ npm run dev
 - 后端各业务模块位于 `backend/app/services/`，业务字段及动作由各服务声明。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 场边替补覆盖
+
+赛前医疗保障除了医疗记录，还需要按比赛场地和时间安排场边替补。安排成功后由
+`app/services/coverage.py` 签发一张「覆盖凭据」，赛程编排确认开赛时只认这张凭据：
+
+- 时段按 `比赛日期 + 比赛时间（HH:MM-HH:MM）+ 比赛场地` 绑定；同一名替补在重叠时段
+  只能给一场形成开赛资格，后提交的场次记为「已冲突」，留在待确认。
+- 赛程调整比赛日期、时间或场地后，原凭据保留可查但立即变为「已失效」，不能用于新时段。
+- 赛程编排确认开赛（`POST /api/schedule/{id}/actions` 的「确认赛程」）会先读取有效凭据；
+  没有可用凭据时返回失败，场次保持待确认。
+- 页面：`医疗保障 → 场边替补`（导航「场边替补」，路由 `/coverage`）是按场地/时段
+  汇总的替补视图；「赛程编排」页下方是确认开赛时的覆盖凭据核对面板。
+
+| 接口 | 说明 |
+| --- | --- |
+| `GET /api/coverage/workbench` | 按场地/时段汇总的替补视图、场次与凭据状态 |
+| `POST /api/coverage/arrangements` | 提交替补安排 `{values:{关联赛程, 替补医护}}` |
+| `GET /api/coverage/arrangements?schedule_id=` | 从原比赛追溯替补、覆盖时段、当前是否有效 |
+| `GET /api/coverage/schedule/{id}/check` | 确认开赛前读取的凭据核对结果 |
+| `POST /api/coverage/schedule/{id}/confirm` | 按有效凭据确认开赛 |
+| `POST /api/coverage/schedule/{id}/reschedule` | 调整日期/时间/场地并作废原时段凭据 |

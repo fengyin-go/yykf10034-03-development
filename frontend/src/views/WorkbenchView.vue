@@ -41,14 +41,18 @@
       <thead>
         <tr>
           <th v-for="column in meta.fields" :key="column">{{ column }}</th>
-          <th>当前状态</th>
-          <th>可执行动作</th>
+          <th>当前状态</th>          <th>可执行动作</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
-          <td>{{ row.status }}</td>
+          <td>
+            <span>{{ row.status }}</span>
+            <div v-if="meta.key === 'schedule' && row['替补医护']" class="muted-text">
+              覆盖 {{ row['覆盖凭据'] }} · {{ row['替补医护'] }}
+            </div>
+          </td>
           <td class="row-actions">
             <button
               v-for="action in meta.actions"
@@ -85,6 +89,9 @@
         </div>
       </form>
     </div>
+
+    <CoveragePanel v-if="meta.panel === 'coverage'" @changed="reload" />
+    <ScheduleCoveragePanel v-if="meta.panel === 'schedule-check'" @changed="reload" />
 
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
@@ -140,6 +147,8 @@ import {
   executeDataFlow,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import CoveragePanel from '@/views/CoveragePanel.vue'
+import ScheduleCoveragePanel from '@/views/ScheduleCoveragePanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

@@ -84,3 +84,23 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .flow-result { margin-top: 8px; font-size: 12px; color: #475569; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 8px 12px; }
 .status-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 8px 0; }
 .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+/* 场边替补覆盖工作台 */
+.coverage-panel { margin: 16px 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.coverage-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.coverage-head h3, .coverage-head h4 { margin: 0 0 4px; font-size: 15px; }
+.coverage-message { margin: 8px 0; padding: 8px 12px; font-size: 12px; border-radius: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.coverage-message.error { background: #fef2f2; border-color: #fecaca; color: #b42318; }
+.coverage-slot { margin-top: 14px; }
+.coverage-slot-title { margin: 0 0 8px; font-size: 14px; color: #0f172a; border-left: 3px solid var(--brand); padding-left: 8px; }
+.coverage-venues { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.coverage-venue { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #fafbfc; }
+.coverage-venue h5 { margin: 0 0 6px; font-size: 13px; color: var(--brand); }
+.data-table.compact th, .data-table.compact td { padding: 5px 7px; font-size: 12px; }
+.coverage-history { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12px; color: #475569; }
+.coverage-history-label { display: block; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+.coverage-history ul { margin: 0; padding-left: 18px; }
+.coverage-trace { margin-top: 14px; padding: 12px; border: 1px solid #bfdbfe; background: #f8fbff; border-radius: 8px; }
+.medic-select { padding: 2px 6px; font-size: 12px; border: 1px solid var(--border); border-radius: 4px; }
+.muted-text { color: var(--muted); font-size: 12px; }
+.tag-ok { color: #166534; background: #dcfce7; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+.tag-bad { color: #b42318; background: #fee2e2; border-radius: 4px; padding: 1px 6px; font-size: 12px; }

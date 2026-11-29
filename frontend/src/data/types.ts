@@ -18,6 +18,8 @@ export type ModuleMeta = {
   actions: string[]
   actionTargets: Record<string, string>
   metrics: string[]
+  /** 共享工作台附带的专用面板 */
+  panel?: 'coverage' | 'schedule-check'
 }
 
 export type PageResult = {
